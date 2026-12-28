@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="description" content="Website ôn tập Lịch sử 12 cuối học kì 1 - Lớp 12A2.">
+    <title>Lịch Sử 12 - Ôn thi Cuối HK1 - Lớp 12A2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: env(safe-area-inset-bottom);
+            overflow-x: hidden;
+        }
+        .touch-card {
+            touch-action: pan-y;
+        }
+        .tap-target {
+            min-height: 46px;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Tương thích màn hình nhỏ, tablet và trình duyệt di động */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { min-height: 100vh; min-height: 100dvh; }
+        button, [role="button"] {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            font: inherit;
+        }
+        button { cursor: pointer; }
+        img, svg, video { max-width: 100%; }
+        #card-question, #card-interactive-area, #card-explanation,
+        #summary-wrong-list, #summary-correct-list {
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+        #flashcard-swipe-zone { min-width: 0; }
+        @media (max-width: 640px) {
+            header > div { align-items: flex-start; }
+            header > div > div:last-child {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+            }
+            header > div > div:last-child button {
+                justify-content: center;
+                min-width: 0;
+                padding-left: .45rem;
+                padding-right: .45rem;
+                white-space: normal;
+                line-height: 1.25;
+            }
+            main { padding-left: 12px !important; padding-right: 12px !important; }
+            #card-front-content { padding: 16px; }
+            #card-back-content { padding: 16px; }
+            #card-interactive-area button { min-height: 48px; }
+            #flashcard-view > div:last-child button { min-height: 48px; }
+            .filter-tab { min-width: 0; padding-left: .4rem; padding-right: .4rem; }
+        }
+        @media (max-width: 360px) {
+            #card-front-content, #card-back-content { padding: 12px; }
+            #card-question { font-size: 1rem; }
+            #flashcard-view > div:last-child button { padding-left: .55rem; padding-right: .55rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white bg-slate-50">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg sm:text-xl shadow-md shadow-indigo-200 shrink-0">
+                    <i class="fa-solid fa-landmark-flag"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-lg text-slate-900 leading-tight truncate">Lịch Sử 12 - Ôn thi Cuối HK1 - Lớp 12A2</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">Bản điện thoại • Kháng chiến chống Pháp &amp; chống Mĩ</p>
+                </div>
+            </div>
+
+            <!-- Global Action Controls -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button id="review-wrong-top-btn" type="button" class="hidden tap-target px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Ôn câu sai (<span id="wrong-top-count">0</span>)</span>
+                </button>
+                <button id="summary-btn" type="button" class="tap-target px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Tổng hợp</span>
+                </button>
+                <button id="shuffle-btn" type="button" class="tap-target px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>Trộn thẻ</span>
+                </button>
+                <button id="reset-stats-btn" type="button" class="tap-target px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Làm lại</span>
+                </button>
+                <button id="view-mode-btn" type="button" class="tap-target px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span id="view-mode-text">Danh sách</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 flex flex-col justify-start">
+
+        <!-- Controls & Filters Section -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap bg-slate-100 p-1 rounded-xl w-full sm:w-auto gap-1">
+                <button data-filter="all" type="button" class="filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition bg-white text-indigo-600 shadow-sm">
+                    Tất cả (<span id="count-all">0</span>)
+                </button>
+                <button data-filter="multiple_choice" type="button" class="filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg transition">
+                    Trắc nghiệm (<span id="count-mc">0</span>)
+                </button>
+                <button data-filter="true_false" type="button" class="filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg transition">
+                    Đúng / Sai (<span id="count-tf">0</span>)
+                </button>
+                <button data-filter="wrong_only" type="button" class="filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-800 rounded-lg transition">
+                    Câu sai (<span id="count-wrong">0</span>)
+                </button>
+            </div>
+
+            <div class="flex items-center space-x-4 text-xs sm:text-sm w-full sm:w-auto justify-between sm:justify-end">
+                <span class="text-emerald-600 font-semibold flex items-center space-x-1">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Đúng: <strong id="correct-count">0</strong></span>
+                </span>
+                <span class="text-rose-600 font-semibold flex items-center space-x-1">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>Sai: <strong id="incorrect-count">0</strong></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-4">
+            <div class="flex justify-between items-center text-xs text-slate-500 mb-1 font-medium">
+                <span>Vuốt trái/phải để chuyển thẻ</span>
+                <span>Thẻ <span id="current-index">0</span> / <span id="total-filtered">0</span></span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300 w-0"></div>
+            </div>
+        </div>
+
+        <!-- FLASHCARD VIEW MODE -->
+        <div id="flashcard-view" class="w-full flex flex-col items-center">
+            <div id="flashcard-swipe-zone" class="touch-card w-full bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden transition-all duration-300">
+                <div id="card-front-content" class="p-4 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="card-type-badge" class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full border border-indigo-100">
+                                Trắc nghiệm 4 lựa chọn
+                            </span>
+                            <span id="card-key-badge" class="hidden px-2.5 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                Đáp án tham khảo
+                            </span>
+                            <span id="card-status-badge" class="hidden px-2.5 py-1 text-xs font-bold rounded-full"></span>
+                        </div>
+                        <span id="card-id-badge" class="text-xs font-mono font-bold text-slate-400 shrink-0">#TN_01</span>
+                    </div>
+
+                    <div id="card-question" class="text-slate-900 text-base sm:text-lg font-bold leading-relaxed mb-4">Đang tải...</div>
+                    <div id="card-interactive-area" class="space-y-2.5 my-2"></div>
+
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <span class="italic"><i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i> Chạm đáp án hoặc lật thẻ để xem lời giải</span>
+                        <button type="button" onclick="flipCard()" class="tap-target px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Xem đáp án</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="card-back-content" class="hidden p-5 sm:p-7 bg-slate-900 text-white flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20">
+                                <i class="fa-solid fa-key mr-1"></i> Đáp án &amp; Lời giải
+                            </span>
+                            <button type="button" onclick="flipCard()" class="text-xs text-slate-400 hover:text-white transition flex items-center">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại câu hỏi
+                            </button>
+                        </div>
+
+                        <div id="card-answer-title" class="text-lg sm:text-2xl font-extrabold text-emerald-400 mb-3">Đáp án đúng: A</div>
+                        <div id="card-user-selection-box" class="bg-slate-800/70 p-4 rounded-2xl border border-slate-700/70 mb-4 text-xs sm:text-sm"></div>
+                        <div class="bg-slate-800/90 p-4 rounded-2xl border border-slate-700/80 mb-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Lời giải chi tiết:</h4>
+                            <div id="card-explanation" class="text-slate-200 text-sm leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-xs text-slate-400">Đánh giá nhanh (1 lần/câu):</span>
+                        <div class="flex items-center space-x-2 w-full sm:w-auto">
+                            <button type="button" onclick="markCard(false)" class="tap-target flex-1 sm:flex-initial px-3.5 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs sm:text-sm font-semibold rounded-xl border border-rose-500/30 transition">
+                                Chưa thuộc
+                            </button>
+                            <button type="button" onclick="markCard(true)" class="tap-target flex-1 sm:flex-initial px-3.5 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold rounded-xl border border-emerald-500/30 transition">
+                                Đã thuộc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between w-full mt-4 gap-2">
+                <button id="prev-btn" type="button" class="tap-target px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl shadow-sm transition flex items-center space-x-2 disabled:opacity-40">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Trước</span>
+                </button>
+                <button id="flip-btn" type="button" class="tap-target flex-1 px-4 py-2.5 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-bold rounded-xl transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span id="flip-btn-text">Xem đáp án</span>
+                </button>
+                <button id="next-btn" type="button" class="tap-target px-4 py-2.5 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-xl shadow-md shadow-indigo-200 transition flex items-center space-x-2 disabled:opacity-40">
+                    <span id="next-btn-text">Tiếp</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SUMMARY VIEW MODE -->
+        <div id="summary-view" class="hidden w-full space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Tổng Hợp Kết Quả Làm Bài</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Tỉ lệ hoàn thành: <strong id="sum-percent">0%</strong></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="retry-wrong-summary-btn" type="button" class="tap-target px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+                            Ôn lại câu sai
+                        </button>
+                        <button id="back-to-flashcard-btn" type="button" class="tap-target px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition">
+                            Quay lại Flashcard
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-center">
+                        <div class="text-xs text-slate-500">Tổng câu</div>
+                        <div id="sum-total" class="text-2xl font-extrabold text-slate-900 mt-1">96</div>
+                    </div>
+                    <div class="bg-indigo-50 rounded-2xl p-3.5 border border-indigo-200 text-center">
+                        <div class="text-xs text-indigo-600">Đã làm</div>
+                        <div id="sum-done" class="text-2xl font-extrabold text-indigo-700 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 text-center">
+                        <div class="text-xs text-emerald-600">Câu đúng</div>
+                        <div id="sum-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+                    </div>
+                    <div class="bg-rose-50 rounded-2xl p-3.5 border border-rose-200 text-center">
+                        <div class="text-xs text-rose-600">Câu sai</div>
+                        <div id="sum-wrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-sm font-bold text-rose-700 uppercase tracking-wider mb-3">Danh sách câu sai (<span id="wrong-list-count">0</span>)</h3>
+                    <div id="summary-wrong-list" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-bold text-emerald-700 uppercase tracking-wider mb-3">Danh sách câu đúng (<span id="correct-list-count">0</span>)</h3>
+                    <div id="summary-correct-list" class="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIST VIEW MODE -->
+        <div id="list-view" class="hidden space-y-4">
+            <div id="list-container" class="space-y-4"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
+            Lịch Sử 12 - Ôn thi Cuối HK1 - Lớp 12A2 • Bản điện thoại
+            <div class="mt-1 font-medium text-slate-600">Creative by Do Minh Trung</div>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'ls12_cuoi_hk1_12a2_mobile_v1';
+        const cards = [
+            { id: "TN_01", type: "multiple_choice", question: "Câu 1: Trong năm đầu sau Cách mạng tháng Tám năm 1945, Việt Nam đứng trước khó khăn nào?", options: ["A. Quân Pháp trở lại Đông Dương theo quy định của Hội nghị Pốtxđam.", "B. Các đảng phái trong nước đều cấu kết với quân Trung Hoa Dân quốc.", "C. Nạn đói, nạn dốt, khó khăn về tài chính, giặc ngoại xâm và nội phản.", "D. Khối đoàn kết dân tộc bị chia rẽ sâu sắc, lực lượng chính trị suy yếu."], answer: "C", explanation: "Năm đầu sau CMT8, nước ta đứng trước tình thế 'ngàn cân treo sợi tóc' với giặc đói, giặc dốt, tài chính kiệt quệ, giặc ngoại xâm và nội phản." },
+            { id: "TN_02", type: "multiple_choice", question: "Câu 2: Đâu không phải là điều kiện khách quan thuận lợi tác động đến cách mạng Việt Nam sau năm 1945?", options: ["A. Phong trào giải phóng dân tộc phát triển mạnh ở Á, Phi, Mĩ Latinh.", "B. Chủ nghĩa xã hội vượt qua một nước và trở thành hệ thống thế giới.", "C. Sự lãnh đạo tài tình của Đảng đứng đầu là Chủ tịch Hồ Chí Minh.", "D. Phong trào đấu tranh vì hòa bình, dân chủ, tiến bộ được phát triển."], answer: "C", explanation: "Sự lãnh đạo của Đảng và Chủ tịch Hồ Chí Minh là nhân tố chủ quan." },
+            { id: "TN_03", type: "multiple_choice", question: "Câu 3: Nội dung nào sau đây phản ánh đúng tình hình Việt Nam sau Cách mạng tháng Tám năm 1945?", options: ["A. Bị chia cắt thành hai miền với hai chế độ chính trị khác nhau.", "B. Gặp muôn vàn khó khăn, tình thế như 'ngàn cân treo sợi tóc'.", "C. Được sự giúp đỡ của Liên Xô và các nước xã hội chủ nghĩa.", "D. Thống nhất về lãnh thổ nhưng chưa thống nhất về nhà nước."], answer: "B", explanation: "Chính quyền cách mạng non trẻ đối mặt đồng thời nhiều thách thức nghiêm trọng từ trong và ngoài." },
+            { id: "TN_04", type: "multiple_choice", question: "Câu 4: Biện pháp đối phó với thực dân Pháp của Đảng, Chính phủ, Chủ tịch Hồ Chí Minh từ sau ngày 2-9-1945 đến trước ngày 6-3-1946 là", options: ["A. kiên quyết chống lại nếu Pháp đem quân ra miền Bắc.", "B. kháng chiến chống Pháp trở lại xâm lược ở Nam Bộ.", "C. hòa hoãn với Pháp để đánh quân Trung Hoa Dân quốc.", "D. kháng chiến toàn quốc chống thực dân Pháp bùng nổ."], answer: "B", explanation: "Ở Nam Bộ, nhân dân đứng lên kháng chiến chống Pháp quay trở lại xâm lược; ở miền Bắc ta tập trung hòa hoãn với Trung Hoa Dân quốc." },
+            { id: "TN_05", type: "multiple_choice", question: "Câu 5: Nội dung nào sau đây phản ánh không đúng bối cảnh diễn ra cuộc kháng chiến chống thực dân Pháp của quân dân Việt Nam sau năm 1945?", options: ["A. Phong trào giải phóng dân tộc dâng cao ở các nước thuộc địa.", "B. Phong trào đấu tranh vì hòa bình phát triển ở các nước tư bản.", "C. Trật tự hai cực Ianta hình thành và tình trạng Chiến tranh lạnh.", "D. Mĩ can thiệp ngày càng sâu vào cuộc chiến tranh ở Việt Nam."], answer: "D", explanation: "Giai đoạn 1945-1949 Mĩ chưa can thiệp sâu trực tiếp như giai đoạn sau (từ 1950 viện trợ ngày càng tăng)." },
+            { id: "TN_06", type: "multiple_choice", question: "Câu 6: Cuộc chiến đấu chống thực dân Pháp của quân dân ta ở các đô thị phía Bắc vĩ tuyến 16 đã", options: ["A. giải phóng được Thủ đô Hà Nội và các tỉnh lân cận phía Bắc.", "B. phá hủy nhiều kho tàng của thực dân Pháp ở Hà Nội và địa phương.", "C. tiêu diệt toàn bộ quân Pháp ở Thủ đô Hà Nội và các đô thị ở miền Bắc.", "D. giam chân địch trong thành phố để ta chuẩn bị lực lượng kháng chiến."], answer: "D", explanation: "Giam chân địch trong đô thị giúp ta bảo toàn lực lượng, chuyển cơ quan đầu não và bước vào kháng chiến lâu dài." },
+            { id: "TN_07", type: "multiple_choice", question: "Câu 7: Đường lối kháng chiến chống Pháp (1946-1954) được Đảng Cộng sản Đông Dương xác định là", options: ["A. toàn dân, toàn diện và tranh thủ sự ủng hộ của các nước xã hội chủ nghĩa.", "B. toàn dân, toàn diện, trường kì, tự lực cánh sinh, tranh thủ sự ủng hộ quốc tế.", "C. toàn dân, toàn diện, trường kì, tranh thủ sự ủng hộ của các nước tư bản.", "D. toàn diện, trường kì, tranh thủ sự ủng hộ của các nước xã hội chủ nghĩa."], answer: "B", explanation: "Đường lối kháng chiến chống Pháp là toàn dân, toàn diện, trường kì, tự lực cánh sinh và tranh thủ sự ủng hộ quốc tế." },
+            { id: "TN_08", type: "multiple_choice", question: "Câu 8: Sau thất bại ở Việt Bắc thu - đông năm 1947, thực dân Pháp buộc phải thay đổi chiến lược chiến tranh ở Đông Dương như thế nào?", options: ["A. Chuyển từ đánh nhanh thắng nhanh sang đánh lâu dài.", "B. Chuyển sang cầu viện sự giúp đỡ của Mĩ về quân sự.", "C. Chuyển từ đánh nhanh thắng nhanh sang đánh điểm.", "D. Chuyển sang chiến lược chiến tranh xâm lược kiểu mới."], answer: "A", explanation: "Thất bại ở Việt Bắc 1947 làm phá sản kế hoạch 'đánh nhanh thắng nhanh', buộc Pháp đánh lâu dài." },
+            { id: "TN_09", type: "multiple_choice", question: "Câu 9: Đảng Cộng sản Đông Dương phát động cuộc kháng chiến toàn quốc chống thực dân Pháp vào ngày 19-12-1946 là do", options: ["A. sự cấu kết chặt chẽ của Pháp với quân Trung Hoa Dân quốc.", "B. Việt Nam không thể sử dụng biện pháp hòa bình.", "C. Việt Nam đã xây dựng hậu phương vững mạnh, toàn diện.", "D. tác động của cuộc Chiến tranh lạnh giữa hai cực, hai phe."], answer: "B", explanation: "Pháp liên tục bội ước và gửi tối hậu thư đòi tước vũ khí tự vệ, khả năng hòa hoãn không còn." },
+            { id: "TN_10", type: "multiple_choice", question: "Câu 10: Âm mưu của Mĩ khi đồng ý cho Pháp thực hiện Kế hoạch Rơve (1949) là", options: ["A. hỗ trợ Pháp để cùng thôn tính Đông Dương.", "B. hất cẳng Pháp nhằm độc chiếm Đông Dương.", "C. bắt đầu trực tiếp xâm lược vào Đông Dương.", "D. can thiệp trực tiếp chiến tranh Đông Dương."], answer: "B", explanation: "Mĩ viện trợ có điều kiện nhằm từng bước can thiệp, hất cẳng Pháp để độc chiếm Đông Dương." },
+            { id: "TN_11", type: "multiple_choice", question: "Câu 11: Đại hội đại biểu lần thứ II (tháng 2-1951) của Đảng Cộng sản Đông Dương quyết định đưa Đảng ra hoạt động công khai ở Việt Nam với tên gọi", options: ["A. Đảng Dân chủ Đông Dương.", "B. Đảng Lao động Việt Nam.", "C. Đảng Dân chủ Việt Nam.", "D. Đảng Cộng sản Việt Nam."], answer: "B", explanation: "Đại hội II (2-1951) quyết định đưa Đảng ra hoạt động công khai với tên gọi Đảng Lao động Việt Nam." },
+            { id: "TN_12", type: "multiple_choice", question: "Câu 12: Liên minh nhân dân Việt - Miên - Lào thành lập (3-1951) nhằm", options: ["A. tăng cường phát triển xã hội của ba nước Đông Dương.", "B. tăng cường phát triển kinh tế của ba nước Đông Dương.", "C. tăng cường giao lưu văn hóa của ba nước Đông Dương.", "D. tăng cường khối đoàn kết của ba nước Đông Dương."], answer: "D", explanation: "Củng cố khối liên minh đoàn kết chiến đấu chống kẻ thù chung là thực dân Pháp và can thiệp Mĩ." },
+            { id: "TN_13", type: "multiple_choice", question: "Câu 13: Đâu không phải là thắng lợi trong cuộc kháng chiến trên mặt trận quân sự của quân dân Việt Nam chống thực dân Pháp trong giai đoạn 1951-1953?", options: ["A. Chiến dịch Hòa Bình.", "B. Chiến dịch Tây Bắc.", "C. Chiến dịch Thượng Lào.", "D. Chiến dịch Biên giới."], answer: "D", explanation: "Chiến dịch Biên giới diễn ra thu - đông năm 1950." },
+            { id: "TN_14", type: "multiple_choice", question: "Câu 14: Bước vào Đông - Xuân 1953-1954, âm mưu mới của Pháp - Mĩ là", options: ["A. giành thắng lợi quyết định để 'kết thúc chiến tranh trong danh dự'.", "B. giành thắng lợi quân sự để tiếp tục chiến tranh xâm lược Việt Nam.", "C. giành quyền chủ động chiến lược trên chiến trường chính Bắc Bộ.", "D. giành thắng lợi quân sự để nâng cao vị thế nước Pháp trên thế giới."], answer: "B", explanation: "Kế hoạch Nava nhằm xoay chuyển cục diện, giành thắng lợi quân sự quyết định tạo lối thoát danh dự." },
+            { id: "TN_15", type: "multiple_choice", question: "Câu 15: Đảng Lao động Việt Nam đề ra phương hướng chiến lược trong Đông - Xuân 1953-1954 nhằm mục đích", options: ["A. bảo vệ cơ quan đầu não và bộ đội chủ lực của ta ở Việt Bắc.", "B. tiêu diệt tập đoàn cứ điểm mạnh nhất của Pháp ở Đông Dương.", "C. buộc thực dân Pháp bị động, phân tán lực lượng đối phó với ta.", "D. phá thế bao vây cả trong lẫn ngoài của địch đối với Việt Bắc."], answer: "C", explanation: "Ta đánh vào những hướng quan trọng về chiến lược mà địch tương đối yếu, buộc địch phải phân tán lực lượng." },
+            { id: "TN_16", type: "multiple_choice", question: "Câu 16: Chiến thắng quân sự nào sau đây của quân dân Việt Nam đã làm Kế hoạch Nava (1953) hoàn toàn phá sản?", options: ["A. Chiến dịch Điện Biên Phủ (1954).", "B. Cuộc Tiến công chiến lược Đông - Xuân (1953-1954).", "C. Chiến dịch Biên giới thu - đông (1950).", "D. Chiến dịch Việt Bắc thu - đông (1947)."], answer: "A", explanation: "Chiến thắng Điện Biên Phủ (1954) đập tan tập đoàn cứ điểm mạnh nhất, làm phá sản hoàn toàn Kế hoạch Nava." },
+            { id: "TN_17", type: "multiple_choice", question: "Câu 17: Sự kiện nào đánh dấu kết thúc cuộc kháng chiến của dân tộc Việt Nam chống thực dân Pháp xâm lược 1945-1954?", options: ["A. Thắng lợi của chiến dịch Điện Biên Phủ (5-1954).", "B. Quân Pháp rút khỏi đảo Cát Bà, Hải Phòng (5-1955).", "C. Quân cách mạng tiếp quản Thủ đô Hà Nội (10-1954).", "D. Hiệp định Giơ-ne-vơ về Đông Dương được kí kết (7-1954)."], answer: "D", explanation: "Hiệp định Giơ-ne-vơ (7-1954) công nhận độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ các nước Đông Dương." },
+            { id: "TN_18", type: "multiple_choice", question: "Câu 18: Trong khoảng thời gian từ đầu tháng 9-1945 đến cuối tháng 12-1946, nước Việt Nam Dân chủ Cộng hòa gặp trở ngại nào sau đây?", options: ["A. Chưa nước nào công nhận và đặt quan hệ ngoại giao với Việt Nam.", "B. Chỉ có một số nước Đồng minh công khai ủng hộ Việt Nam độc lập.", "C. Mĩ âm mưu biến Việt Nam thành tâm điểm cục diện hai cực, hai phe.", "D. Mĩ viện trợ cho Pháp trong cuộc chiến tranh xâm lược Đông Dương."], answer: "A", explanation: "Thời kì này nước ta bị cô lập về ngoại giao, chưa nước nào chính thức công nhận và đặt quan hệ ngoại giao." },
+            { id: "TN_19", type: "multiple_choice", question: "Câu 19: Cuối năm 1945, nhiều thanh niên Việt Nam hăng hái tham gia các 'đoàn quân Nam tiến' vì", options: ["A. thực dân Pháp đang đánh chiếm Nam Bộ.", "B. phát xít Nhật đang chống phá ta ở Nam Bộ.", "C. Pháp và Trung Hoa Dân quốc thỏa hiệp với nhau.", "D. Pháp đang tiến quân ra Bắc để đánh ta."], answer: "A", explanation: "Ngày 23-9-1945, Pháp nổ súng đánh chiếm Sài Gòn - Chợ Lớn, mở đầu cuộc xâm lược lần hai." },
+            { id: "TN_20", type: "multiple_choice", question: "Câu 20: Nội dung nào dưới đây phản ánh không đúng về cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 ở Việt Nam (1946-1947)?", options: ["A. Tạo điều kiện cho cả nước bước vào kháng chiến lâu dài.", "B. Làm phá sản hoàn toàn Kế hoạch quân sự Nava của Pháp.", "C. Thể hiện tinh thần chiến đấu dũng cảm của quân dân ta.", "D. Là một thắng lợi quân sự tiêu biểu của nhân dân ta."], answer: "B", explanation: "Kế hoạch Nava bị phá sản bởi thắng lợi Đông - Xuân 1953-1954 và Điện Biên Phủ 1954." },
+            { id: "TN_21", type: "multiple_choice", question: "Câu 21: Trong thời kì 1945-1954, chiến thắng nào của quân dân Việt Nam đã làm thất bại bước đầu âm mưu 'đánh nhanh, thắng nhanh' của thực dân Pháp?", options: ["A. Điện Biên Phủ năm 1954.", "B. Việt Bắc thu - đông năm 1947.", "C. Biên giới thu - đông năm 1950.", "D. Cuộc chiến đấu ở các đô thị Bắc vĩ tuyến 16."], answer: "B", explanation: "Chiến thắng Việt Bắc thu - đông 1947 làm phá sản cơ bản kế hoạch đánh nhanh thắng nhanh." },
+            { id: "TN_22", type: "multiple_choice", question: "Câu 22: Khẳng định của Chủ tịch Hồ Chí Minh trong Lời kêu gọi toàn quốc kháng chiến thể hiện điều gì?", options: ["A. Tính chất lâu dài, gian khổ của cuộc kháng chiến.", "B. Thiện chí hòa bình của nhân dân Việt Nam với Pháp.", "C. Nêu cao quyết tâm kháng chiến của nhân dân ta.", "D. Xác định nguyên nhân chính của cuộc kháng chiến."], answer: "C", explanation: "Khẳng định ý chí sắt đá thà hi sinh tất cả chứ nhất định không chịu mất nước, làm nô lệ." },
+            { id: "TN_23", type: "multiple_choice", question: "Câu 23: Chiến dịch Biên giới thu - đông năm 1950 đánh dấu bước phát triển của cuộc kháng chiến chống thực dân Pháp vì", options: ["A. đã làm xoay chuyển hoàn toàn cục diện chiến tranh ở Đông Dương.", "B. buộc thực dân Pháp hoàn toàn phải chuyển sang đánh lâu dài với ta.", "C. Việt Nam đã giành quyền chủ động trên chiến trường chính Bắc Bộ.", "D. ta tiếp tục giữ vững quyền chủ động chiến lược trên chiến trường chính."], answer: "C", explanation: "Từ đây quân đội ta giành thế chủ động tiến công trên chiến trường chính Bắc Bộ." },
+            { id: "TN_24", type: "multiple_choice", question: "Câu 24: Nguyên nhân dẫn đến sự bùng nổ cuộc kháng chiến toàn quốc chống thực dân Pháp (1946) là", options: ["A. Hội nghị ở Phôngtennơblô tiến hành không thành công.", "B. Pháp đánh chiếm Hải Phòng, gây ra vụ thảm sát ở Hà Nội.", "C. Pháp đã kiểm soát Thủ đô Hà Nội và một số tỉnh thành khác.", "D. thực dân Pháp bội ước và có những hành động chống phá ta."], answer: "D", explanation: "Pháp liên tiếp vi phạm Hiệp định Sơ bộ và Tạm ước, đẩy ta vào thế buộc phải cầm súng." },
+            { id: "TN_25", type: "multiple_choice", question: "Câu 25: Nội dung nào dưới đây không phải là lí do để Đảng, Chính phủ Việt Nam Dân chủ Cộng hòa quyết định mở chiến dịch Biên giới thu - đông năm 1950?", options: ["A. Tình hình quốc tế có nhiều điều kiện thuận lợi cho Việt Nam.", "B. Làm thất bại âm mưu của Pháp - Mĩ trong Kế hoạch Rơve.", "C. Tạo thế và lực cho cuộc đấu tranh ngoại giao của quân dân ta.", "D. Thế và lực của quân dân ta ngày càng trưởng thành và lớn mạnh."], answer: "C", explanation: "Chiến dịch Biên giới 1950 chủ yếu giải phóng biên giới, khai thông đường quốc tế, phá thế bao vây." },
+            { id: "TN_26", type: "multiple_choice", question: "Câu 26: Đại hội đại biểu lần thứ II của Đảng Cộng sản Đông Dương (2-1951) được đánh giá là", options: ["A. 'Đại hội kháng chiến thắng lợi'.", "B. 'Đại hội đổi mới đất nước'.", "C. 'Đại hội giải phóng đất nước'.", "D. 'Đại hội thống nhất đất nước'."], answer: "A", explanation: "Đại hội II hoàn chỉnh đường lối kháng chiến, thúc đẩy kháng chiến đi tới thắng lợi." },
+            { id: "TN_27", type: "multiple_choice", question: "Câu 27: Trong các sự kiện chính trị sau đây, sự kiện nào có tính chất quyết định đưa cuộc kháng chiến chống thực dân Pháp (1945-1954) có bước tiến đi lên?", options: ["A. Đại hội đại biểu lần thứ II Đảng Cộng sản Đông Dương (2-1951).", "B. Hội nghị thành lập Liên minh nhân dân Việt - Miên - Lào (3-1951).", "C. Đại hội thống nhất Mặt trận Việt Minh và Hội Liên Việt (3-1951).", "D. Đại hội Chiến sĩ thi đua và Cán bộ gương mẫu toàn quốc (5-1952)."], answer: "A", explanation: "Đại hội II đề ra đường lối, chính sách phù hợp với giai đoạn mới của cuộc kháng chiến." },
+            { id: "TN_28", type: "multiple_choice", question: "Câu 28: Ý nào sau đây phản ánh không đúng ý nghĩa thắng lợi của cuộc Tiến công chiến lược Đông - Xuân (1953-1954) và chiến dịch Điện Biên Phủ (1954)?", options: ["A. Giáng đòn quyết định vào ý chí xâm lược của thực dân Pháp.", "B. Tạo điều kiện thuận lợi cho cuộc đấu tranh ngoại giao của ta.", "C. Làm xoay chuyển cục diện cuộc chiến tranh ở Đông Dương.", "D. Đập tan hoàn toàn Kế hoạch quân sự Rơve của thực dân Pháp."], answer: "D", explanation: "Kế hoạch Rơve bị đập tan bởi Chiến dịch Biên giới 1950." },
+            { id: "TN_29", type: "multiple_choice", question: "Câu 29: Phương châm chiến lược trong cuộc Tiến công chiến lược Đông - Xuân 1953-1954 của Việt Nam là", options: ["A. đánh nhanh thắng nhanh và chắc thắng.", "B. tích cực, chủ động, cơ động, linh hoạt.", "C. thần tốc, táo bạo, bất ngờ, chắc thắng.", "D. tất cả cho chiến dịch được toàn thắng."], answer: "B", explanation: "Phương châm Đông - Xuân 1953-1954 là tích cực, chủ động, cơ động, linh hoạt." },
+            { id: "TN_30", type: "multiple_choice", question: "Câu 30: Phương châm tác chiến của Bộ Chính trị Ban Chấp hành Trung ương Đảng Lao động Việt Nam trong chiến dịch Điện Biên Phủ năm 1954 là", options: ["A. vừa đánh, vừa đàm.", "B. đánh nhanh, thắng nhanh.", "C. đánh chắc, tiến chắc.", "D. chinh phục từng gói nhỏ."], answer: "C", explanation: "Đại tướng Võ Nguyên Giáp và Bộ Chính trị chuyển sang phương châm 'đánh chắc, tiến chắc'." },
+            { id: "TN_31", type: "multiple_choice", question: "Câu 31: Nội dung nào dưới đây không phải là nguyên nhân chủ quan làm nên thắng lợi của cuộc kháng chiến chống thực dân Pháp (1945-1954)?", options: ["A. Xây dựng được căn cứ hậu phương rộng lớn, vững chắc về mọi mặt.", "B. Liên minh chiến đấu chống Pháp của nhân dân ba nước Đông Dương.", "C. Sự lãnh đạo của Đảng với đường lối kháng chiến đúng đắn, sáng tạo.", "D. Lực lượng vũ trang ba thứ quân được xây dựng và không ngừng lớn mạnh."], answer: "B", explanation: "Liên minh chiến đấu ba nước Đông Dương là yếu tố hợp tác quốc tế/khu vực, không phải nguyên nhân chủ quan nội bộ thuần túy." },
+            { id: "TN_32", type: "multiple_choice", question: "Câu 32: Trong chiến dịch Điện Biên Phủ (1954), quân đội Việt Nam thực hiện", options: ["A. đánh vào nơi quan trọng về chiến lược mà địch tương đối yếu.", "B. đánh vào nơi tập trung binh lực mạnh nhất của thực dân Pháp.", "C. hành quân nghi binh và khoét sâu đánh lấn, siết vòng vây địch.", "D. lấy sức mạnh tinh thần chiến thắng vũ khí hiện đại của Pháp - Mĩ."], answer: "C", explanation: "Ta đào hào bao vây, đánh lấn, siết chặt vòng vây để tiêu diệt dần tập đoàn cứ điểm." },
+            { id: "TN_33", type: "multiple_choice", question: "Câu 33: Việc đàm phán và ký kết Hiệp định Sơ bộ giữa đại diện Chính phủ Việt Nam Dân chủ Cộng hòa với đại diện Chính phủ Pháp (6-3-1946) đã", options: ["A. giúp Việt Nam ngăn chặn được mọi nguy cơ xung đột với Pháp.", "B. thể hiện thiện chí hòa bình của hai chính phủ Việt Nam và Pháp.", "C. tạo thời gian hòa bình để Việt Nam tổ chức bầu cử Quốc hội.", "D. chuyển quan hệ giữa Việt Nam và Pháp từ đối đầu sang đối thoại."], answer: "D", explanation: "Hiệp định Sơ bộ tạm gác xung đột trực tiếp ở miền Bắc, mở ra đàm phán." },
+            { id: "TN_34", type: "multiple_choice", question: "Câu 34: Ở Việt Nam, để giữ vững thành quả của Cách mạng tháng Tám năm 1945, hai nhiệm vụ chiến lược của cách mạng trong giai đoạn 1945-1946 là", options: ["A. thực hiện nền giáo dục mới và giải quyết nạn đói, khó khăn tài chính.", "B. quyết tâm kháng chiến chống Pháp xâm lược và trừng trị bọn nội phản.", "C. thành lập Chính phủ chính thức của nước Việt Nam Dân chủ Cộng hòa.", "D. củng cố, bảo vệ chính quyền cách mạng và ra sức xây dựng chế độ mới."], answer: "D", explanation: "Vừa kháng chiến/bảo vệ chính quyền vừa kiến quốc, xây dựng chế độ mới." },
+            { id: "TN_35", type: "multiple_choice", question: "Câu 35: Chiến thắng Việt Bắc thu - đông năm 1947 đã có tác động như thế nào đối với cục diện chiến trường?", options: ["A. Quân đội ta giành thế chủ động trên chiến trường chính Bắc Bộ.", "B. Tạo điều kiện cho cuộc đấu tranh trên bàn đàm phán giành thắng lợi.", "C. Xoay chuyển cục diện chiến tranh, quân Pháp chuyển sang thế bị động.", "D. Pháp phải chuyển từ 'đánh nhanh thắng nhanh' sang đánh lâu dài với ta."], answer: "D", explanation: "Cơ quan đầu não và căn cứ địa Việt Bắc được bảo toàn, Pháp buộc phải đánh lâu dài." },
+            { id: "TN_36", type: "multiple_choice", question: "Câu 36: Chiến dịch tiến công lớn đầu tiên của bộ đội chủ lực Việt Nam trong cuộc kháng chiến chống thực dân Pháp (1945-1954) là", options: ["A. chiến dịch Thượng Lào năm 1954.", "B. chiến dịch Việt Bắc thu - đông năm 1947.", "C. chiến dịch Biên giới thu - đông năm 1950.", "D. chiến dịch Điện Biên Phủ năm 1954."], answer: "C", explanation: "Chiến dịch Biên giới 1950 là chiến dịch chủ động tiến công lớn đầu tiên." },
+            { id: "TN_37", type: "multiple_choice", question: "Câu 37: Vì sao Đông Khê được chọn để mở màn trong chiến dịch Biên giới thu - đông năm 1950?", options: ["A. Nơi thực dân Pháp tập trung quân đông và mạnh nhất.", "B. Nơi có vị trí không quan trọng trong chiến lược của Pháp.", "C. Có thể đột phá, chia cắt tuyến phòng thủ của quân Pháp.", "D. Thực dân Pháp không có sự đề phòng ở Đông Khê."], answer: "C", explanation: "Đông Khê là mắt xích quan trọng nối Cao Bằng với Thất Khê, dễ chia cắt địch." },
+            { id: "TN_38", type: "multiple_choice", question: "Câu 38: Các chiến dịch của bộ đội chủ lực Việt Nam trong cuộc kháng chiến toàn quốc chống thực dân Pháp (1946-1954) đều", options: ["A. nhằm giữ vững quyền chủ động trên chiến trường chính Bắc Bộ.", "B. làm thất bại các kế hoạch quân sự của thực dân Pháp đề ra.", "C. từng bước làm phá sản kế hoạch đánh nhanh thắng nhanh của Pháp.", "D. kết hợp đánh du kích, phục kích với công kiên tiêu diệt địch là chính."], answer: "B", explanation: "Từ Việt Bắc, Biên giới đến Điện Biên Phủ đều lần lượt làm phá sản kế hoạch của Pháp." },
+            { id: "TN_39", type: "multiple_choice", question: "Câu 39: Trong thời kì 1945-1954, các chiến dịch của quân đội và nhân dân Việt Nam đều nhằm", options: ["A. củng cố và mở rộng căn cứ địa kháng chiến Việt Bắc.", "B. phá âm mưu đánh nhanh, thắng nhanh của giặc Pháp.", "C. hỗ trợ chiến tranh du kích trong vùng tạm bị chiếm.", "D. tiêu diệt một bộ phận sinh lực của thực dân Pháp."], answer: "D", explanation: "Mục tiêu trực tiếp của các chiến dịch quân sự là tiêu diệt sinh lực địch, mở rộng vùng giải phóng." },
+            { id: "TN_40", type: "multiple_choice", question: "Câu 40: Đường lối kháng chiến chống Pháp của Đảng Cộng sản Đông Dương (12-1946) đã phát huy đường lối đấu tranh nào sau đây của dân tộc Việt Nam?", options: ["A. Chiến tranh tâm lí.", "B. Chiến tranh nhân dân.", "C. Chiến tranh ngoại giao.", "D. Chiến tranh quốc tế."], answer: "B", explanation: "Phát huy sức mạnh toàn dân đánh giặc - truyền thống chiến tranh nhân dân." },
+            { id: "TN_41", type: "multiple_choice", question: "Câu 41: Một trong những nguyên nhân chung dẫn đến thắng lợi của Việt Nam trong các chiến dịch từ năm 1947 đến năm 1950 là", options: ["A. có sự giúp đỡ to lớn của các nước lớn xã hội chủ nghĩa.", "B. lực lượng giải phóng quân tràn ngập khí thế quyết thắng.", "C. chính quyền công nông trong cả nước được hoàn chỉnh.", "D. sức mạnh toàn diện của đất nước được phát huy cao độ."], answer: "D", explanation: "Sự đoàn kết, hậu phương kháng chiến và đường lối đúng đắn phát huy sức mạnh tổng hợp." },
+            { id: "TN_42", type: "multiple_choice", question: "Câu 42: Cuộc kháng chiến chống Mĩ, cứu nước của quân dân Việt Nam (1954-1975) diễn ra trong bối cảnh", options: ["A. Chiến tranh thế giới thứ hai phát triển mạnh.", "B. xu thế toàn cầu hóa lan rộng ra toàn thế giới.", "C. thế giới và trong nước có những biến đổi lớn.", "D. chủ nghĩa xã hội đã sụp đổ trên toàn thế giới."], answer: "C", explanation: "Đất nước tạm chia hai miền; thế giới diễn ra Chiến tranh lạnh và phong trào giải phóng dân tộc." },
+            { id: "TN_43", type: "multiple_choice", question: "Câu 43: Một trong những nhiệm vụ của miền Bắc Việt Nam sau Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương là", options: ["A. kháng chiến chống Pháp xâm lược.", "B. hàn gắn vết thương cuộc chiến tranh.", "C. hoàn thành cuộc cách mạng khoa học.", "D. hoàn thành công nghiệp hóa đất nước."], answer: "B", explanation: "Khôi phục kinh tế, hàn gắn vết thương chiến tranh, tiến lên chủ nghĩa xã hội và làm hậu phương." },
+            { id: "TN_44", type: "multiple_choice", question: "Câu 44: Một trong những âm mưu của Mĩ trong thời kì 1954-1975 là biến miền Nam Việt Nam thành", options: ["A. thị trường xuất khẩu duy nhất của Mĩ.", "B. đồng minh duy nhất của Mĩ ở Đông Dương.", "C. thuộc địa kiểu mới và căn cứ quân sự của Mĩ.", "D. căn cứ quân sự duy nhất của Mĩ ở Việt Nam."], answer: "C", explanation: "Mĩ dựng chính quyền tay sai nhằm biến miền Nam thành thuộc địa kiểu mới và căn cứ quân sự." },
+            { id: "TN_45", type: "multiple_choice", question: "Câu 45: Từ phong trào Đồng khởi (1959-1960) ở miền Nam Việt Nam, tổ chức nào đã được thành lập nhằm đoàn kết toàn dân, đấu tranh chống Mĩ - Diệm?", options: ["A. Mặt trận Thống nhất nhân dân phản đế Đông Dương.", "B. Mặt trận Dân tộc giải phóng Việt Nam Đông Dương.", "C. Mặt trận Dân tộc giải phóng miền Nam Việt Nam.", "D. Mặt trận Thống nhất dân tộc phản đế Đông Dương."], answer: "C", explanation: "Ngày 20-12-1960, Mặt trận Dân tộc giải phóng miền Nam Việt Nam ra đời." },
+            { id: "TN_46", type: "multiple_choice", question: "Câu 46: Trong chiến lược Chiến tranh đặc biệt, Mĩ thực hiện ở miền Nam Việt Nam (1961-1965), 'ấp chiến lược' đóng vai trò là", options: ["A. hậu cứ.", "B. xương sống.", "C. chỗ dựa.", "D. công cụ."], answer: "B", explanation: "'Ấp chiến lược' được coi là quốc sách, là xương sống của Chiến tranh đặc biệt." },
+            { id: "TN_47", type: "multiple_choice", question: "Câu 47: 'Đội quân tóc dài' ra đời trong cuộc chiến đấu chống chiến lược chiến tranh nào của Mĩ ở miền Nam Việt Nam (1954-1975)?", options: ["A. Chiến tranh đơn phương.", "B. Chiến tranh đặc biệt.", "C. Chiến tranh cục bộ.", "D. Việt Nam hóa chiến tranh."], answer: "B", explanation: "Phong trào đấu tranh chính trị của phụ nữ miền Nam phát triển mạnh mẽ trong giai đoạn 1961-1965." },
+            { id: "TN_48", type: "multiple_choice", question: "Câu 48: Cách mạng miền Nam Việt Nam chuyển từ thế giữ gìn lực lượng sang thế tiến công trong cuộc kháng chiến chống Mĩ cứu nước (1954-1975) gắn liền với thắng lợi của", options: ["A. phong trào 'Đồng khởi' (1959-1960).", "B. cuộc Tiến công chiến lược năm 1972.", "C. cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1968.", "D. việc ký kết Hiệp định Pari (1973)."], answer: "A", explanation: "Đồng khởi làm lung lay chính quyền Ngô Đình Diệm, đưa cách mạng miền Nam sang thế tiến công." },
+            { id: "TN_49", type: "multiple_choice", question: "Câu 49: Trong những năm 1965-1968, đế quốc Mĩ đã thực hiện chiến lược chiến tranh nào ở miền Nam Việt Nam?", options: ["A. Chiến tranh đặc biệt.", "B. Chiến tranh cục bộ.", "C. Việt Nam hóa chiến tranh.", "D. Chiến tranh đơn phương."], answer: "B", explanation: "Chiến tranh cục bộ (1965-1968) sử dụng quân Mĩ và đồng minh tham chiến trực tiếp." },
+            { id: "TN_50", type: "multiple_choice", question: "Câu 50: Trong chiến lược Chiến tranh cục bộ (1965-1968) ở miền Nam Việt Nam, quân đội Mĩ", options: ["A. rút dần để giảm bớt sự thiệt hại.", "B. phân bố đều khắp trên chiến trường.", "C. trực tiếp tham gia chiến đấu.", "D. chưa được sử dụng trong kế hoạch."], answer: "C", explanation: "Quân đội viễn chinh Mĩ trực tiếp tham gia chiến đấu cùng quân đội Sài Gòn." },
+            { id: "TN_51", type: "multiple_choice", question: "Câu 51: Một trong những chiến thắng của quân dân miền Nam Việt Nam trong chiến đấu chống chiến lược Chiến tranh cục bộ (1965-1968) của Mĩ là", options: ["A. Ấp Bắc.", "B. Vạn Tường.", "C. Đông Khê.", "D. Điện Biên Phủ."], answer: "B", explanation: "Chiến thắng Vạn Tường (8-1965) mở đầu cao trào 'Tìm Mĩ mà đánh, lùng Ngụy mà diệt'." },
+            { id: "TN_52", type: "multiple_choice", question: "Câu 52: Thắng lợi nào của quân dân miền Nam Việt Nam buộc Mĩ phải ngồi vào bàn đàm phán ngoại giao ở Pari?", options: ["A. Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân năm 1968.", "B. Đánh bại cuộc chiến tranh phá hoại miền Bắc lần thứ hai của Mĩ.", "C. Đánh bại chiến lược Chiến tranh đặc biệt của Mĩ (1961-1965).", "D. Đánh bại chiến lược Việt Nam hóa chiến tranh của Mĩ (1969-1973)."], answer: "A", explanation: "Mậu Thân 1968 buộc Mĩ phải phi Mĩ hóa chiến tranh và chấp nhận đàm phán tại Pari." },
+            { id: "TN_53", type: "multiple_choice", question: "Câu 53: Trong những năm (1969-1973), đế quốc Mĩ thực hiện chiến lược chiến tranh nào sau đây ở miền Nam Việt Nam?", options: ["A. Việt Nam hóa chiến tranh.", "B. Chiến tranh cục bộ.", "C. Chiến tranh đặc biệt.", "D. Chiến tranh đơn phương."], answer: "A", explanation: "Việt Nam hóa chiến tranh (1969-1973) dùng người Việt đánh người Việt dưới sự cố vấn, hỏa lực Mĩ." },
+            { id: "TN_54", type: "multiple_choice", question: "Câu 54: Vì sao Mĩ tiến hành chiến lược Việt Nam hóa chiến tranh (1969-1973) ở miền Nam Việt Nam?", options: ["A. Thất bại trong chiến lược Việt Nam hóa chiến tranh.", "B. Thất bại trong chiến lược Chiến tranh cục bộ.", "C. Thất bại trong chiến lược Chiến tranh đơn phương.", "D. Thất bại trong chiến lược Đông Dương hóa chiến tranh."], answer: "B", explanation: "Mĩ buộc phải thay đổi chiến lược sau thất bại của Chiến tranh cục bộ." },
+            { id: "TN_55", type: "multiple_choice", question: "Câu 55: Chiến thắng của quân dân Việt Nam trong việc đập tan cuộc tập kích bằng máy bay B52 phá hoại miền Bắc (cuối năm 1972) được ví như trận", options: ["A. Điện Biên Phủ.", "B. 'Điện Biên Phủ trên không'.", "C. Bạch Đằng Giang.", "D. Chi Lăng - Xương Giảng."], answer: "B", explanation: "Trận 'Điện Biên Phủ trên không' (12-1972) buộc Mĩ kí Hiệp định Pari." },
+            { id: "TN_56", type: "multiple_choice", question: "Câu 56: Ba phòng tuyến mạnh nhất của Mĩ bị quân dân miền Nam Việt Nam chọc thủng trong cuộc Tiến công chiến lược năm 1972 là", options: ["A. Quảng Trị, Tây Nguyên, Đông Nam Bộ.", "B. Quảng Trị, Xuân Lộc, Phước Long.", "C. Đà Nẵng, Nam Bộ, Tây Nguyên.", "D. Quảng Trị, Huế, Đà Nẵng."], answer: "A", explanation: "Tiến công chiến lược 1972 chọc thủng các tuyến phòng thủ Quảng Trị, Tây Nguyên, Đông Nam Bộ." },
+            { id: "TN_57", type: "multiple_choice", question: "Câu 57: Thắng lợi nào sau đây của quân dân Việt Nam trong cuộc kháng chiến chống Mĩ cứu nước (1954-1975) đã căn bản hoàn thành nhiệm vụ 'đánh cho Mĩ cút'?", options: ["A. Chiến dịch Huế - Đà Nẵng năm 1975.", "B. Chiến dịch Tây Nguyên năm 1975.", "C. Hiệp định Pari về Việt Nam năm 1973.", "D. Phong trào 'Đồng khởi' (1959-1960)."], answer: "C", explanation: "Hiệp định Pari buộc Mĩ rút quân viễn chinh khỏi miền Nam." },
+            { id: "TN_58", type: "multiple_choice", question: "Câu 58: Cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975 của quân dân Việt Nam mở đầu với thắng lợi quân sự nào sau đây?", options: ["A. Chiến dịch Huế - Đà Nẵng.", "B. Chiến dịch Tây Nguyên.", "C. Trận 'Điện Biên Phủ trên không'.", "D. Chiến dịch Hồ Chí Minh."], answer: "B", explanation: "Chiến dịch Tây Nguyên (mở màn bằng trận Buôn Ma Thuột tháng 3-1975)." },
+            { id: "TN_59", type: "multiple_choice", question: "Câu 59: Thắng lợi của chiến dịch nào đã chuyển cuộc kháng chiến chống Mĩ, cứu nước từ tiến công chiến lược sang tổng tiến công chiến lược trên toàn chiến trường miền Nam?", options: ["A. Huế - Đà Nẵng.", "B. Đường số 14 - Phước Long.", "C. Tây Nguyên.", "D. Đường số 9 - Nam Lào."], answer: "C", explanation: "Thắng lợi Tây Nguyên mở ra bước ngoặt chuyển sang tổng tiến công chiến lược." },
+            { id: "TN_60", type: "multiple_choice", question: "Câu 60: Sự kiện lịch sử nào sau đây tạo nên sự thay đổi căn bản trong so sánh lực lượng có lợi cho cách mạng miền Nam Việt Nam kể từ đầu năm 1973?", options: ["A. Mĩ tuyên bố ngừng ném bom đánh phá miền Bắc.", "B. Mĩ kí Hiệp định Pari và rút quân đội ra khỏi nước ta.", "C. Mĩ kí Hiệp định Viêng Chăn lập lại hòa bình ở Lào.", "D. Vùng giải phóng của ta được mở rộng và lớn mạnh."], answer: "B", explanation: "Quân Mĩ rút đi khiến chính quyền Sài Gòn suy yếu nghiêm trọng." },
+            { id: "TN_61", type: "multiple_choice", question: "Câu 61: Nội dung nào sau đây là nguyên nhân dẫn tới thắng lợi của nhân dân Việt Nam trong cuộc kháng chiến chống Mĩ, cứu nước (1954-1975)?", options: ["A. Sự lãnh đạo sáng suốt của Đảng, đứng đầu là Chủ tịch Hồ Chí Minh.", "B. Đế quốc Mĩ đã thất bại trong cuộc Chiến tranh lạnh với Liên Xô.", "C. Nền kinh tế của Mĩ bị kiệt quệ sau Chiến tranh thế giới thứ hai.", "D. Đế quốc Mĩ không nhận được sự giúp đỡ từ các nước đồng minh."], answer: "A", explanation: "Sự lãnh đạo đúng đắn, sáng tạo của Đảng là nhân tố quyết định hàng đầu." },
+            { id: "TN_62", type: "multiple_choice", question: "Câu 62: Nội dung nào sau đây không phải là ý nghĩa của Hiệp định Pari năm 1973 về Việt Nam?", options: ["A. Đó là thắng lợi của sự kết hợp đấu tranh trên ba mặt trận quân sự, chính trị, ngoại giao.", "B. Đó là kết quả cuộc đấu tranh kiên cường, bất khuất của quân dân hai miền Nam - Bắc.", "C. Là văn bản pháp lí quốc tế đầu tiên ghi nhận quyền dân tộc cơ bản của nhân dân Đông Dương.", "D. Là thắng lợi quan trọng, tạo ra thế và lực thuận lợi để tiến lên giải phóng hoàn toàn miền Nam."], answer: "C", explanation: "Văn bản pháp lí quốc tế đầu tiên công nhận quyền dân tộc cơ bản của Đông Dương là Hiệp định Giơ-ne-vơ 1954." },
+            { id: "TN_63", type: "multiple_choice", question: "Câu 63: Trong cuộc chiến đấu chống chiến lược Việt Nam hóa chiến tranh (1969-1973), nhân dân Việt Nam đã giành được thắng lợi nào dưới đây về chính trị?", options: ["A. Đánh bại cuộc tập kích chiến lược bằng máy bay B52 của Mĩ.", "B. Đẩy chính quyền Ngô Đình Diệm lâm vào thời kì khủng hoảng.", "C. Thành lập được Chính phủ cách mạng lâm thời miền Nam Việt Nam.", "D. Bắt đầu xây dựng được tình đoàn kết giữa các nước Đông Dương."], answer: "C", explanation: "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam ra đời tháng 6-1969." },
+            { id: "TN_64", type: "multiple_choice", question: "Câu 64: Trong thời kì 1954-1975, quân và dân miền Nam chống Mĩ và chính quyền Sài Gòn trên cả ba vùng chiến lược là", options: ["A. thị xã, thành phố và nông thôn.", "B. rừng núi, nông thôn - đồng bằng và đô thị.", "C. nông thôn, đô thị và đồng bằng.", "D. rừng núi, đô thị lớn và đồng bằng ven biển."], answer: "B", explanation: "Ba vùng chiến lược: rừng núi, nông thôn - đồng bằng và đô thị." },
+            { id: "TN_65", type: "multiple_choice", question: "Câu 65: Điểm giống nhau giữa chiến thắng Điện Biên Phủ năm 1954 với 'Điện Biên Phủ trên không' năm 1972 là những thắng lợi quân sự quyết định buộc kẻ thù phải", options: ["A. rút quân về nước, đề ra chiến lược mới.", "B. kết thúc cuộc chiến tranh xâm lược.", "C. kí hiệp định kết thúc cuộc chiến tranh.", "D. chấm dứt chiến tranh ở Đông Dương."], answer: "C", explanation: "Cả hai đều tạo đòn bẩy quyết định buộc đối phương kí hiệp định (Giơ-ne-vơ 1954 và Pari 1973)." },
+            { id: "TN_66", type: "multiple_choice", question: "Câu 66: Cuộc chiến tranh nhân dân vừa mang tính chất giải phóng dân tộc vừa mang tính chất bảo vệ Tổ quốc diễn ra ở Việt Nam là:", options: ["A. kháng chiến chống thực dân Pháp (1858-1884).", "B. cách mạng tháng Tám (1945).", "C. kháng chiến chống Mĩ (1954-1975).", "D. đấu tranh bảo vệ biên giới phía Bắc (1979)."], answer: "C", explanation: "Vừa giải phóng miền Nam vừa bảo vệ miền Bắc xã hội chủ nghĩa." },
+            { id: "TN_67", type: "multiple_choice", question: "Câu 67: Ở Việt Nam, khác với Cách mạng tháng Tám (1945), trong chiến dịch Hồ Chí Minh (1975), lực lượng vũ trang đóng vai trò", options: ["A. mở đầu, xung kích.", "B. hỗ trợ, xung kích.", "C. quyết định thắng lợi.", "D. nòng cốt, chi phối."], answer: "C", explanation: "Trong chiến tranh cách mạng giải phóng dân tộc (1975), lực lượng vũ trang giữ vai trò quyết định thắng lợi." },
+            { id: "TN_68", type: "multiple_choice", question: "Câu 68: Thắng lợi nào dưới đây đã tác động trực tiếp buộc Mĩ phải 'xuống thang' trong cuộc chiến tranh xâm lược miền Nam Việt Nam?", options: ["A. Chiến thắng Ấp Bắc (Mĩ Tho) năm 1963.", "B. Tổng tiến công và nổi dậy Tết Mậu Thân năm 1968.", "C. Chiến thắng ở cuộc Tiến công chiến lược năm 1972.", "D. Chiến thắng 'Điện Biên Phủ trên không' năm 1972."], answer: "B", explanation: "Mậu Thân 1968 làm lung lay ý chí xâm lược, buộc Mĩ ngừng ném bom hạn chế miền Bắc và xuống thang." },
+            { id: "TN_69", type: "multiple_choice", question: "Câu 69: Một trong những điểm giống nhau giữa các chiến lược chiến tranh của đế quốc Mĩ ở miền Nam Việt Nam (1954-1975) là đều", options: ["A. có sự kết hợp với cuộc chiến tranh phá hoại miền Bắc trên quy mô lớn.", "B. thực hiện âm mưu 'dùng người Đông Dương đánh người Đông Dương'.", "C. dùng quân đội Sài Gòn làm lực lượng chiến đấu chủ yếu trên chiến trường.", "D. dựa vào sự viện trợ kinh tế, tài chính và phương tiện chiến tranh."], answer: "D", explanation: "Các chiến lược chiến tranh thực dân mới của Mĩ đều dựa vào viện trợ tài chính, vũ khí và cố vấn Mĩ." },
+            { id: "TN_70", type: "multiple_choice", question: "Câu 70: Nội dung nào sau đây phản ánh đúng điểm tương đồng giữa chiến dịch Điện Biên Phủ (1954) và chiến dịch Hồ Chí Minh (1975) ở Việt Nam?", options: ["A. Là trận quyết chiến chiến lược kết thúc thắng lợi hoàn toàn cuộc kháng chiến.", "B. Thực hiện phương châm lấy yếu đánh mạnh, lấy ít địch nhiều.", "C. Là trận quyết chiến chiến lược huy động cao nhất sức mạnh nội lực.", "D. Tấn công trực diện vào cơ quan đầu não của đối phương."], answer: "A", explanation: "Cả hai là trận quyết chiến chiến lược kết thúc thắng lợi cuộc kháng chiến." },
+            { id: "TN_71", type: "multiple_choice", question: "Câu 71: Nội dung nào sau đây là bối cảnh bùng nổ cách mạng tháng Tám năm 1945 ở Việt Nam?", options: ["A. Phát xít Nhật đầu hàng Đồng minh.", "B. Đế quốc Mĩ nhảy vào Đông Dương.", "C. Thực dân Pháp bị mất hết thuộc địa.", "D. Chế độ phong kiến đã bị sụp đổ."], answer: "A", explanation: "Nhật đầu hàng Đồng minh tạo thời cơ ngàn năm có một để Tổng khởi nghĩa." },
+            { id: "TN_72", type: "multiple_choice", question: "Câu 72: Một trong những tỉnh lị giành được chính quyền sớm nhất trong Cách mạng tháng Tám (1945) ở Việt Nam là", options: ["A. Tây Ninh.", "B. Bắc Giang.", "C. Thái Nguyên.", "D. Thái Bình."], answer: "B", explanation: "Bốn tỉnh giành chính quyền sớm nhất: Hải Dương, Bắc Giang, Hà Tĩnh, Quảng Nam." },
+            { id: "TN_73", type: "multiple_choice", question: "Câu 73: Nội dung nào sau đây là ý nghĩa của Cách mạng tháng Tám năm 1945 ở Việt Nam?", options: ["A. Chấm dứt tình trạng khủng hoảng đường lối.", "B. Chứng tỏ giai cấp nông dân đã trưởng thành.", "C. Lật đổ ách thống trị của phát xít Nhật.", "D. Đưa Việt Nam bước vào thời kì đổi mới kinh tế."], answer: "C", explanation: "Phá tan xiềng xích thực dân, phát xít và chế độ phong kiến hàng nghìn năm." },
+            { id: "TN_74", type: "multiple_choice", question: "Câu 74: Nội dung nào sau đây là kết quả của cuộc Cách mạng tháng Tám năm 1945 ở Việt Nam?", options: ["A. Xóa bỏ cơ bản chế độ tư bản chủ nghĩa.", "B. Hoàn thành cách mạng xã hội chủ nghĩa.", "C. Lật đổ chế độ quân chủ chuyên chế.", "D. Xây dựng được nền kinh tế thị trường."], answer: "C", explanation: "Lật đổ ách thống trị của thực dân Pháp, phát xít Nhật và chấm dứt chế độ quân chủ chuyên chế." },
+            { id: "TN_75", type: "multiple_choice", question: "Câu 75: Nội dung nào sau đây phản ánh đúng ý nghĩa lịch sử của Cách mạng tháng Tám năm 1945 ở Việt Nam?", options: ["A. Lật đổ chế độ phong kiến chuyên chế, hoàn thành triệt để nhiệm vụ dân chủ.", "B. Là yếu tố quyết định làm tan rã hệ thống thuộc địa của chủ nghĩa thực dân.", "C. Đảng Cộng sản Đông Dương từ vai trò lãnh đạo, trở thành đảng cầm quyền.", "D. Mở ra kỉ nguyên mới - độc lập, thống nhất, cả nước đi lên chủ nghĩa xã hội."], answer: "C", explanation: "Đảng trở thành Đảng cầm quyền, mở ra kỉ nguyên độc lập, tự do." },
+            { id: "TN_76", type: "multiple_choice", question: "Câu 76: Cuộc kháng chiến chống Mĩ, cứu nước (1954-1975) và Cách mạng tháng Tám năm 1945 Việt Nam có điểm giống nhau nào sau đây?", options: ["A. Từ khởi nghĩa phát triển thành chiến tranh cách mạng.", "B. Có lực lượng vũ trang cách mạng gồm ba thứ quân.", "C. Sử dụng bạo lực cách mạng của quần chúng nhân dân.", "D. Từ chiến tranh du kích tiến lên chiến tranh chính quy."], answer: "C", explanation: "Đều vận dụng bạo lực cách mạng của quần chúng dưới sự lãnh đạo của Đảng." },
+            { id: "TN_77", type: "multiple_choice", question: "Câu 77: Một trong những điểm giống nhau giữa Cách mạng tháng Tám (1945) ở Việt Nam và Cách mạng tháng Mười Nga (1917) là gì?", options: ["A. Đã góp phần đánh bại chủ nghĩa phát xít.", "B. Đưa nhân dân lao động làm chủ đất nước.", "C. Đã mở ra thời kỳ hiện đại trong lịch sử.", "D. Làm xoay chuyển lớn cục diện thế giới."], answer: "B", explanation: "Đều lật đổ ách thống trị cũ, đưa nhân dân lao động lên làm chủ đất nước." },
+            { id: "TN_78", type: "multiple_choice", question: "Câu 78: Thời cơ của Tổng khởi nghĩa tháng Tám được xác định trong khoảng thời gian từ khi", options: ["A. Mĩ tuyên chiến với Nhật đến trước khi quân Đồng minh vào Đông Dương.", "B. Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.", "C. Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương.", "D. Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương."], answer: "C", explanation: "Thời cơ tồn tại từ khi Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào giải giáp." },
+            { id: "TN_79", type: "multiple_choice", question: "Câu 79: Nhận định nào sau đây là đúng về đặc điểm Cách mạng tháng Tám năm 1945 ở Việt Nam?", options: ["A. Là cuộc cách mạng giải phóng dân tộc, có tính nhân dân sâu sắc.", "B. Tiến hành khởi nghĩa từng phần phát triển lên chiến tranh cách mạng.", "C. Kết hợp chặt chẽ sức mạnh của tiền tuyến với hậu phương cách mạng.", "D. Sử dụng bạo lực cách mạng, lực lượng vũ trang có vai trò quyết định."], answer: "A", explanation: "CMT8 là cách mạng giải phóng dân tộc mang tính nhân dân sâu sắc." },
+            { id: "TN_80", type: "multiple_choice", question: "Câu 80: Bài học kinh nghiệm nào rút ra từ thắng lợi của Cách mạng tháng Tám năm 1945 có thể vận dụng trong xây dựng và bảo vệ Tổ quốc hiện nay?", options: ["A. Kết hợp đấu tranh quân sự với đấu tranh chính trị, ngoại giao.", "B. Tăng cường liên minh chiến đấu giữa ba nước Đông Dương.", "C. Xây dựng lực lượng vũ trang nhân dân là nhiệm vụ hàng đầu.", "D. Xây dựng và phát huy sức mạnh của khối đoàn kết toàn dân."], answer: "D", explanation: "Đại đoàn kết toàn dân tộc luôn là cội nguồn sức mạnh trong mọi giai đoạn." },
+
+            { id: "DS_01", type: "true_false", needsKeyReview: false, passage: "Câu 1 (Lời kêu gọi toàn quốc kháng chiến - 19/12/1946): 'Chúng ta muốn hòa bình. Chúng ta đã nhân nhượng...'", statements: [
+                { label: "a", text: "Đoạn trích cho thấy dã tâm trở lại xâm lược Việt Nam của thực dân Pháp.", answer: true, explanation: "Pháp liên tiếp gây hấn, bội ước và quyết tâm tái xâm lược nước ta." },
+                { label: "b", text: "Đoạn trích nêu cao quyết tâm kháng chiến chống thực dân Pháp xâm lược.", answer: true, explanation: "Lời kêu gọi khẳng định quyết tâm đứng lên bảo vệ độc lập, chủ quyền." },
+                { label: "c", text: "Đoạn trích phản ánh tính cần thiết của việc nhận sự giúp đỡ từ bên ngoài.", answer: false, explanation: "Đoạn trích không bàn về việc cần nhận viện trợ từ bên ngoài." },
+                { label: "d", text: "Đoạn trích đã phản ánh được đường lối kháng chiến toàn dân, toàn diện.", answer: false, explanation: "Đoạn trích thể hiện quyết tâm kháng chiến, nhưng không đủ căn cứ khẳng định đầy đủ đường lối toàn dân, toàn diện." }
+            ]},
+            { id: "DS_02", type: "true_false", needsKeyReview: false, passage: "Câu 2 (Chỉ thị của Bộ Chính trị - 8/2/1954): 'Từ khi bắt đầu thu - đông năm 1953 đến nay...'", statements: [
+                { label: "a", text: "Các cuộc tiến công của quân dân Việt Nam trong thu - đông 1953 buộc địch bị động phân tán lực lượng.", answer: true, explanation: "Các đợt tiến công buộc Pháp phân tán lực lượng ra nhiều hướng." },
+                { label: "b", text: "Các cuộc tiến công thu - đông 1953 đã làm Kế hoạch Nava thất bại hoàn toàn.", answer: false, explanation: "Kế hoạch Nava chỉ bị đánh bại hoàn toàn sau thắng lợi Điện Biên Phủ năm 1954." },
+                { label: "c", text: "Làm cho Pháp mất quyền chủ động trên chiến trường chính Bắc Bộ.", answer: false, explanation: "Pháp vẫn còn giữ được thế chủ động ở một số khu vực, chưa mất hẳn quyền chủ động trên chiến trường chính Bắc Bộ." },
+                { label: "d", text: "Làm sâu sắc mâu thuẫn giữa tập trung và phân tán lực lượng của Pháp.", answer: true, explanation: "Địch phải phân tán lực lượng, làm bộc lộ mâu thuẫn giữa tập trung và phân tán binh lực." }
+            ]},
+            { id: "DS_03", type: "true_false", needsKeyReview: false, passage: "Câu 3 (Hồi ký Phạm Khắc Hòe): 'Bảo Đại đọc xong [Chiếu thoái vị]... tuyên bố chấm dứt vĩnh viễn chế độ quân chủ.'", statements: [
+                { label: "a", text: "Bảo Đại thoái vị đánh dấu chấm dứt sự tồn tại của chế độ phong kiến ở Việt Nam.", answer: true, explanation: "Bảo Đại thoái vị chấm dứt chế độ quân chủ ở Việt Nam." },
+                { label: "b", text: "CMT8 thắng lợi là kết quả chuẩn bị lực lượng suốt 15 năm dưới sự lãnh đạo của Đảng.", answer: true, explanation: "Đảng đã trải qua quá trình chuẩn bị lâu dài từ khi thành lập năm 1930 đến năm 1945." },
+                { label: "c", text: "CMT8 mang tính chất dân chủ điển hình vì chấm dứt chế độ quân chủ.", answer: false, explanation: "Cách mạng tháng Tám mang tính chất giải phóng dân tộc là chủ yếu, không phải một cuộc cách mạng dân chủ điển hình." },
+                { label: "d", text: "CMT8 mở ra bước ngoặt vĩ đại đầu tiên của dân tộc ở thế kỉ XX.", answer: true, explanation: "Cách mạng tháng Tám tạo bước ngoặt lớn, mở ra kỉ nguyên độc lập, tự do cho dân tộc." }
+            ]},
+            { id: "DS_04", type: "true_false", needsKeyReview: false, passage: "Câu 4 (Lịch sử quân sự Việt Nam, tập 10): 'Cuộc chiến đấu của quân và dân ta ở đô thị [phía Bắc vĩ tuyến 16]...'", statements: [
+                { label: "a", text: "Nhân dân Việt Nam quyết không nhượng bộ lợi ích tối cao của dân tộc.", answer: true, explanation: "Nhân dân và Chính phủ Việt Nam đã nhân nhượng có nguyên tắc nhưng không từ bỏ độc lập, chủ quyền." },
+                { label: "b", text: "Quan hệ Việt - Pháp chuyển từ hòa hoãn sang đối đầu trực tiếp về quân sự.", answer: true, explanation: "Sau những nỗ lực hòa hoãn không thành, xung đột chuyển sang kháng chiến toàn quốc." },
+                { label: "c", text: "Kháng chiến toàn quốc bùng nổ xuất phát từ ý muốn chủ quan của Đảng.", answer: false, explanation: "Kháng chiến bùng nổ do thực dân Pháp liên tiếp gây hấn và đẩy nhân dân ta vào tình thế không thể nhân nhượng." },
+                { label: "d", text: "Tiêu diệt một bộ phận quan trọng sinh lực địch, bảo vệ an toàn cơ quan đầu não.", answer: true, explanation: "Chiến đấu ở đô thị góp phần tiêu hao, giam chân địch và tạo điều kiện bảo vệ cơ quan đầu não, chuyển cả nước vào kháng chiến lâu dài." }
+            ]},
+            { id: "DS_05", type: "true_false", needsKeyReview: false, passage: "Câu 5 (Võ Nguyên Giáp - Hào khí trăm năm): 'Cuộc tiến công chiến lược của quân Pháp vào Việt Bắc...'", statements: [
+                { label: "a", text: "Đề cập cuộc tiến công Việt Bắc 1947 trong bối cảnh tương quan lực lượng có lợi cho Pháp.", answer: true, explanation: "Năm 1947, Pháp có ưu thế về trang bị và lực lượng cơ động so với ta." },
+                { label: "b", text: "Pháp hy vọng kết thúc tái chiếm bằng 'đánh nhanh, thắng nhanh'.", answer: true, explanation: "Pháp tiến công Việt Bắc nhằm thực hiện ý đồ đánh nhanh, thắng nhanh." },
+                { label: "c", text: "Cuộc tiến công Việt Bắc 1947 bị phá sản hoàn toàn sau khi bị đẩy lùi khỏi các vị trí.", answer: true, explanation: "Cuộc tiến công Việt Bắc bị quân dân ta đánh bại, buộc Pháp phải rút khỏi các vị trí đã chiếm." },
+                { label: "d", text: "Chứng tỏ sức mạnh và tham vọng của Pháp không thắng được bản lĩnh Việt Nam.", answer: true, explanation: "Thất bại của Pháp cho thấy ưu thế quân sự không thể khuất phục được ý chí kháng chiến của nhân dân Việt Nam." }
+            ]},
+            { id: "DS_06", type: "true_false", needsKeyReview: false, passage: "Câu 6 (Võ Nguyên Giáp - Hào khí trăm năm): 'Thay vì một cuộc tiến công mạo hiểm... bóp nghẹt con nhím Điện Biên Phủ.'", statements: [
+                { label: "a", text: "Chiến dịch tiến hành với phương châm 'đánh chắc, thắng chắc'.", answer: true, explanation: "Chủ trương cuối cùng của chiến dịch là đánh chắc, tiến chắc." },
+                { label: "b", text: "Giao thông hào giúp siết vòng vây, hạn chế tiếp viện và tiếp tế của Pháp.", answer: true, explanation: "Hệ thống giao thông hào giúp quân ta áp sát, siết chặt tập đoàn cứ điểm và hạn chế tiếp tế của địch." },
+                { label: "c", text: "Chủ trương 'đánh chắc, tiến chắc' rất khoa học và phù hợp thực tế.", answer: true, explanation: "Phương châm đánh chắc, tiến chắc phù hợp tương quan lực lượng và điều kiện thực tế của chiến dịch." },
+                { label: "d", text: "Làm thất bại tham vọng triển khai chiến lược toàn cầu của Mĩ ở châu Á.", answer: false, explanation: "Chiến thắng Điện Biên Phủ đánh bại thực dân Pháp, không đồng nghĩa làm thất bại toàn bộ chiến lược toàn cầu của Mĩ ở châu Á." }
+            ]},
+            { id: "DS_07", type: "true_false", needsKeyReview: false, passage: "Câu 7 (Lời kêu gọi của Ban Chấp hành Trung ương Đảng - 28/1/1973): 'Cuộc kháng chiến chống Mĩ kết thúc thắng lợi...'", statements: [
+                { label: "a", text: "Hiệp định Pari (1973) là văn bản pháp lí quốc tế đầu tiên công nhận quyền dân tộc cơ bản của Việt Nam.", answer: false, explanation: "Hiệp định Giơ-ne-vơ năm 1954 đã ghi nhận các quyền dân tộc cơ bản của Việt Nam trước Hiệp định Pari." },
+                { label: "b", text: "Là cơ sở pháp lí để tiếp tục đấu tranh giải phóng miền Nam, thống nhất đất nước.", answer: true, explanation: "Hiệp định Pari buộc Mĩ rút quân, tạo cơ sở pháp lí và điều kiện thuận lợi để tiếp tục đấu tranh ở miền Nam." },
+                { label: "c", text: "Mở ra bước ngoặt, tạo thời cơ thuận lợi giải phóng hoàn toàn miền Nam.", answer: true, explanation: "Hiệp định tạo bước ngoặt quan trọng, làm so sánh lực lượng thay đổi có lợi cho cách mạng miền Nam." },
+                { label: "d", text: "Là kết quả kết hợp đấu tranh quân sự, chính trị và ngoại giao.", answer: true, explanation: "Hiệp định là kết quả của sự phối hợp đấu tranh quân sự, chính trị và ngoại giao." }
+            ]},
+            { id: "DS_08", type: "true_false", needsKeyReview: false, passage: "Câu 8 (Nghị quyết Hội nghị lần thứ 21 - 13/10/1973): 'Con đường của cách mạng miền Nam là con đường bạo lực cách mạng...'", statements: [
+                { label: "a", text: "Nghị quyết Hội nghị lần thứ 21 chủ trương đấu tranh chính trị là chủ yếu.", answer: false, explanation: "Nghị quyết 21 xác định con đường cách mạng miền Nam là bạo lực cách mạng, kết hợp đấu tranh chính trị với đấu tranh vũ trang." },
+                { label: "b", text: "Nghị quyết Hội nghị lần thứ 15 và 21 đều chủ trương đấu tranh trên cả ba mặt trận.", answer: false, explanation: "Hai nghị quyết có chủ trương và bối cảnh khác nhau; không thể khái quát cả hai cùng chủ trương đấu tranh trên cả ba mặt trận như phát biểu." },
+                { label: "c", text: "Nghị quyết Hội nghị lần thứ 21 tạo điều kiện để quân dân miền Nam tiếp tục tiến công địch.", answer: true, explanation: "Nghị quyết 21 tạo cơ sở để quân dân miền Nam chủ động tiến công, bảo vệ và phát triển lực lượng cách mạng." },
+                { label: "d", text: "Nghị quyết Hội nghị lần thứ 15 và 21 đều chủ trương sử dụng bạo lực trong cách mạng.", answer: true, explanation: "Cả hai nghị quyết đều khẳng định vai trò của bạo lực cách mạng trong đấu tranh giải phóng miền Nam." }
+            ]},
+            { id: "DS_09", type: "true_false", needsKeyReview: false, passage: "Câu 9 (Điện của Bộ Chính trị - 1/4/1975): 'Cách mạng nước ta đang phát triển với nhịp độ một ngày bằng hai mươi năm...'", statements: [
+                { label: "a", text: "Trong chiến dịch Hồ Chí Minh (1975), quân dân Việt Nam đã hành động với phương châm 'thần tốc, táo bạo, bất ngờ và chắc thắng'.", answer: true, explanation: "Phương châm chỉ đạo chiến dịch nhấn mạnh thần tốc, táo bạo, bất ngờ và chắc thắng." },
+                { label: "b", text: "Trong cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975, Bộ Chính trị đã có sự điều chỉnh chủ trương kể cả khi đang giành thắng lợi trên chiến trường.", answer: true, explanation: "Bộ Chính trị liên tục điều chỉnh kế hoạch, rút ngắn thời gian giải phóng miền Nam khi thời cơ xuất hiện." },
+                { label: "c", text: "Trong cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975, Bộ Chính trị đã có sự thay đổi kế hoạch trước tác động trực tiếp của tình hình thế giới.", answer: false, explanation: "Sự điều chỉnh chủ yếu xuất phát từ diễn biến và thắng lợi nhanh chóng trên chiến trường, không phải tác động trực tiếp của tình hình thế giới." },
+                { label: "d", text: "Chiến dịch Hồ Chí Minh (1975) kết hợp tiến công quân sự với nổi dậy của quần chúng, trong đó lực lượng chính trị giữ vai trò quyết định.", answer: false, explanation: "Trong thắng lợi mùa Xuân 1975, đấu tranh vũ trang giữ vai trò quyết định; không thể nói lực lượng chính trị giữ vai trò quyết định." }
+            ]},
+            { id: "DS_10", type: "true_false", needsKeyReview: false, passage: "Câu 10 (Báo cáo chính trị Đại hội IV): 'Thắng lợi chống Mĩ đi vào lịch sử thế giới như một chiến công vĩ đại...'", statements: [
+                { label: "a", text: "'Sự kiện có tầm quan trọng quốc tế to lớn và có tính thời đại sâu sắc' vì Mĩ chuyển trọng tâm chiến lược toàn cầu sang Việt Nam.", answer: false, explanation: "Tầm vóc quốc tế của thắng lợi không phải vì Mĩ chuyển trọng tâm chiến lược toàn cầu sang Việt Nam." },
+                { label: "b", text: "Thắng lợi của cuộc kháng chiến chống Mĩ của quân dân Việt Nam phản ánh nước Mĩ đang suy yếu nghiêm trọng về mọi mặt.", answer: false, explanation: "Không thể kết luận nước Mĩ suy yếu nghiêm trọng về mọi mặt chỉ từ thắng lợi của Việt Nam." },
+                { label: "c", text: "Thắng lợi của cuộc kháng chiến chống Mĩ, cứu nước đã cổ vũ mạnh mẽ phong trào giải phóng dân tộc trên thế giới.", answer: true, explanation: "Thắng lợi của Việt Nam cổ vũ mạnh mẽ phong trào đấu tranh giải phóng dân tộc trên thế giới." },
+                { label: "d", text: "Thắng lợi của cuộc kháng chiến chống Mĩ của quân dân Việt Nam phản ánh sức mạnh quân sự vượt trội của Việt Nam.", answer: false, explanation: "Thắng lợi là kết quả của đường lối đúng đắn, sức mạnh toàn dân tộc và sự kết hợp nhiều hình thức đấu tranh, không phải do ưu thế quân sự vượt trội." }
+            ]},
+            { id: "DS_11", type: "true_false", needsKeyReview: false, passage: "Câu 11 (Điện của Bộ Chính trị - 1975): 'Nắm vững thời cơ chiến lược, quyết tâm thực hiện tổng tiến công...'", statements: [
+                { label: "a", text: "Đoạn tư liệu cung cấp thông tin về phương châm tác chiến của chiến dịch Hồ Chí Minh năm 1975 là 'thần tốc, táo bạo, bất ngờ'.", answer: true, explanation: "Tư liệu nói về quyết tâm tổng tiến công và phương châm hành động nhanh, mạnh, bất ngờ trong năm 1975." },
+                { label: "b", text: "Thời cơ chiến lược của cuộc Tổng tiến công và nổi dậy Xuân năm 1975 chính thức xuất hiện ngay sau phong trào Đồng khởi năm 1960.", answer: false, explanation: "Thời cơ chiến lược quyết định chỉ chín muồi vào năm 1975, không xuất hiện ngay sau Đồng khởi năm 1960." },
+                { label: "c", text: "Một trong những điểm tương đồng của Cách mạng tháng Tám năm 1945 và cuộc Tổng tiến công và nổi dậy Xuân 1975 là đều có quá trình vận động, phát triển thời cơ cách mạng.", answer: true, explanation: "Cả hai thắng lợi đều gắn với quá trình chuẩn bị, nhận định và chớp thời cơ cách mạng." },
+                { label: "d", text: "Quá trình đề ra và hoàn thiện chủ trương giải phóng miền Nam Việt Nam cho thấy sự kịp thời, đúng đắn, sáng tạo và nhân văn của Đảng.", answer: true, explanation: "Quá trình hoạch định chủ trương thể hiện sự chủ động, linh hoạt và quyết đoán của Đảng trước tình hình." }
+            ]},
+            { id: "DS_12", type: "true_false", needsKeyReview: false, passage: "Câu 12 (Văn kiện Đảng toàn tập, Tập 37): 'Trải qua Đồng khởi, Mậu Thân 1968, Tiến công 1972, Điện Biên Phủ trên không...'", statements: [
+                { label: "a", text: "Nội dung đoạn tư liệu thể hiện sự lãnh đạo đúng đắn của Đảng Lao động Việt Nam trong cuộc kháng chiến chống Mỹ, cứu nước.", answer: true, explanation: "Chuỗi thắng lợi được nêu phản ánh sự lãnh đạo và chỉ đạo chiến lược của Đảng." },
+                { label: "b", text: "Các thắng lợi quân sự được nhắc đến trong đoạn tư liệu đều là những bước ngoặt trong cuộc kháng chiến chống Mỹ, cứu nước.", answer: false, explanation: "Các sự kiện đều quan trọng nhưng không phải tất cả đều được xác định là bước ngoặt theo cùng một nghĩa." },
+                { label: "c", text: "Thắng lợi của phong trào 'Đồng khởi' đã đưa đến cục diện 'vừa đánh vừa đàm' trong cuộc kháng chiến chống Mỹ, cứu nước.", answer: false, explanation: "Cục diện vừa đánh vừa đàm gắn trực tiếp với thắng lợi Tết Mậu Thân 1968, không phải riêng phong trào Đồng khởi." },
+                { label: "d", text: "Điểm giống nhau giữa các thắng lợi quân sự trên là góp phần làm thất bại âm mưu chiến lược của đế quốc Mỹ.", answer: true, explanation: "Các thắng lợi đều góp phần làm phá sản những bước leo thang và âm mưu chiến lược của Mĩ." }
+            ]},
+            { id: "DS_13", type: "true_false", needsKeyReview: false, passage: "Câu 13 (Chiến tranh cách mạng Việt Nam 1945-1975): 'Cách mạng tháng Tám năm 1945 ở nước ta giành được thắng lợi...'", statements: [
+                { label: "a", text: "Đoạn tư liệu trên đề cập đến ý nghĩa của Cách mạng tháng Tám năm 1945 ở Việt Nam.", answer: true, explanation: "Tư liệu nêu ý nghĩa lịch sử của Cách mạng tháng Tám năm 1945." },
+                { label: "b", text: "Cách mạng tháng Tám năm 1945 góp phần thực hiện mục tiêu dân tộc và thời đại.", answer: true, explanation: "Cách mạng tháng Tám vừa giải quyết nhiệm vụ dân tộc, vừa có ý nghĩa cổ vũ phong trào cách mạng thế giới." },
+                { label: "c", text: "Thực tiễn cho thấy Cách mạng tháng Tám (1945) ở Việt Nam diễn ra trên quy mô toàn quốc, giải quyết được triệt để mâu thuẫn cơ bản trong xã hội.", answer: false, explanation: "Cách mạng giải quyết mâu thuẫn dân tộc cơ bản, nhưng không thể nói đã giải quyết triệt để mọi mâu thuẫn cơ bản trong xã hội." },
+                { label: "d", text: "Cách mạng tháng Tám (1945) ở Việt Nam đặt dưới sự lãnh đạo thống nhất của chính đảng vô sản đã lên cầm quyền.", answer: true, explanation: "Cách mạng diễn ra dưới sự lãnh đạo thống nhất của Đảng Cộng sản Đông Dương, sau thắng lợi Đảng trở thành đảng cầm quyền." }
+            ]},
+            { id: "DS_14", type: "true_false", needsKeyReview: false, passage: "Câu 14 (Lê Duẩn): 'Trước thắng lợi vĩ đại của Liên Xô đánh tan đạo quân Quan Đông...'", statements: [
+                { label: "a", text: "Cách mạng tháng Tám năm 1945 đã giải quyết được thành công vấn đề cơ bản của một cuộc cách mạng xã hội và mang tầm vóc thời đại.", answer: false, explanation: "Cách mạng tháng Tám trước hết là cách mạng giải phóng dân tộc, không nên gọi là giải quyết vấn đề cơ bản của một cuộc cách mạng xã hội theo nghĩa này." },
+                { label: "b", text: "Thời cơ 'có một không hai' nhắc đến trong đoạn tư liệu bắt đầu xuất hiện từ khi Nhật đầu hàng Đồng minh đến khi quân Đồng minh kéo vào Đông Dương.", answer: true, explanation: "Thời cơ xuất hiện sau khi Nhật đầu hàng Đồng minh và trước khi quân Đồng minh vào Đông Dương giải giáp quân Nhật." },
+                { label: "c", text: "Lực lượng trung gian ngả hẳn về phía cách mạng là một trong những biểu hiện cho thấy thời cơ của Cách mạng tháng Tám (1945) đã chín muồi.", answer: true, explanation: "Sự chuyển biến của lực lượng trung gian về phía cách mạng là dấu hiệu quan trọng cho thấy thời cơ đã chín muồi." },
+                { label: "d", text: "Tổng khởi nghĩa tháng Tám năm 1945 là điển hình của nghệ thuật phân tích thời cơ, chớp thời cơ và đẩy lùi nguy cơ.", answer: true, explanation: "Tổng khởi nghĩa tháng Tám là ví dụ tiêu biểu về nghệ thuật nhận định, chớp thời cơ và hạn chế nguy cơ." }
+            ]},
+            { id: "DS_15", type: "true_false", needsKeyReview: false, passage: "Câu 15 (Văn kiện Đảng toàn tập, Tập 34): 'Phong trào Đồng khởi cuối năm 1959 đầu năm 1960...'", statements: [
+                { label: "a", text: "Tư liệu đề cập đến cuộc đấu tranh chống đế quốc Mĩ của nhân dân miền Bắc Việt Nam.", answer: false, explanation: "Phong trào Đồng khởi diễn ra chủ yếu ở miền Nam, không phải cuộc đấu tranh của nhân dân miền Bắc." },
+                { label: "b", text: "Đồng khởi đã giáng đòn nặng nề vào âm mưu xâm lược Việt Nam của đế quốc Mĩ.", answer: true, explanation: "Đồng khởi giáng đòn nặng nề vào chính sách thực dân mới và chính quyền Ngô Đình Diệm do Mĩ hậu thuẫn." },
+                { label: "c", text: "Tính chất nổi bật của Cách mạng tháng Tám (1945), và phong trào Đồng khởi (1959 - 1960) là tính dân tộc.", answer: true, explanation: "Cả hai phong trào đều mang nổi bật nhiệm vụ, tính chất đấu tranh dân tộc chống áp bức và xâm lược." },
+                { label: "d", text: "Đặc điểm nổi bật của phong trào Đồng khởi là giữ vững, phát huy thế tiến công trên chiến trường miền Nam.", answer: true, explanation: "Đồng khởi đánh dấu bước phát triển của cách mạng miền Nam, chuyển từ thế giữ gìn lực lượng sang thế tiến công." }
+            ]},
+            { id: "DS_16", type: "true_false", needsKeyReview: false, passage: "Câu 16 (Văn kiện Đảng toàn tập, Tập 35): 'Quyết tâm của ta là động viên những nỗ lực lớn nhất... giải phóng hoàn toàn miền Nam...'", statements: [
+                { label: "a", text: "Cuộc Tổng tiến công và nổi dậy Xuân 1975 có sự kết hợp giữa chiến tranh cách mạng với khởi nghĩa, đấu tranh vũ trang có vai trò quyết định.", answer: true, explanation: "Tổng tiến công kết hợp tiến công quân sự với nổi dậy của quần chúng; đấu tranh vũ trang giữ vai trò quyết định." },
+                { label: "b", text: "Đoạn tư liệu trên cung cấp thông tin về cuộc Tổng tiến công và nổi dậy Xuân 1975 ở miền Nam Việt Nam.", answer: true, explanation: "Tư liệu nói về quyết tâm giải phóng hoàn toàn miền Nam trong cuộc Tổng tiến công và nổi dậy Xuân 1975." },
+                { label: "c", text: "Cuộc Tổng tiến công và nổi dậy Xuân 1975 gồm ba chiến dịch: Buôn Ma Thuột, Huế - Đà Nẵng và Hồ Chí Minh.", answer: false, explanation: "Ba chiến dịch lớn là Tây Nguyên, Huế - Đà Nẵng và Hồ Chí Minh; Buôn Ma Thuột là trận mở màn then chốt của chiến dịch Tây Nguyên." },
+                { label: "d", text: "Các chiến dịch trong cuộc Tổng tiến công và nổi dậy Xuân 1975 có điểm tương đồng về hướng tiến công, đối tượng tiến công, kết quả cuối cùng.", answer: false, explanation: "Các chiến dịch có hướng tiến công và mục tiêu tác chiến cụ thể khác nhau, nên không thể khẳng định tương đồng về hướng tiến công." }
+            ]}
+        ];
+
+        let filteredCards = [...cards];
+        let currentIndex = 0;
+        let isFlipped = false;
+        let currentFilter = 'all';
+        let userAnswers = {};
+        let userSelections = {};
+        let viewMode = 'flashcard';
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        const el = id => document.getElementById(id);
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                userAnswers = data.userAnswers || {};
+                userSelections = data.userSelections || {};
+            } catch (e) {
+                userAnswers = {};
+                userSelections = {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ userAnswers, userSelections }));
+            } catch (e) {}
+        }
+
+        function updateStats() {
+            let correct = 0, incorrect = 0;
+            cards.forEach(c => {
+                if (userAnswers[c.id] === 'correct') correct++;
+                if (userAnswers[c.id] === 'incorrect') incorrect++;
+            });
+            el('correct-count').textContent = correct;
+            el('incorrect-count').textContent = incorrect;
+            el('count-all').textContent = cards.length;
+            el('count-mc').textContent = cards.filter(c => c.type === 'multiple_choice').length;
+            el('count-tf').textContent = cards.filter(c => c.type === 'true_false').length;
+            el('count-wrong').textContent = incorrect;
+            el('wrong-top-count').textContent = incorrect;
+            el('review-wrong-top-btn').classList.toggle('hidden', incorrect === 0);
+            saveProgress();
+        }
+
+        function applyFilter(filter, goCard = true) {
+            currentFilter = filter;
+            if (filter === 'all') filteredCards = [...cards];
+            else if (filter === 'wrong_only') filteredCards = cards.filter(c => userAnswers[c.id] === 'incorrect');
+            else filteredCards = cards.filter(c => c.type === filter);
+
+            currentIndex = 0;
+            showFront();
+            renderCard();
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = btn.dataset.filter === filter
+                    ? 'filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition bg-white text-indigo-600 shadow-sm'
+                    : 'filter-tab tap-target px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 rounded-lg transition';
+            });
+            if (goCard && viewMode !== 'flashcard') switchView('flashcard');
+        }
+
+        function showFront() {
+            isFlipped = false;
+            el('card-front-content').classList.remove('hidden');
+            el('card-back-content').classList.add('hidden');
+            el('flip-btn-text').textContent = 'Xem đáp án';
+        }
+
+        function flipCard() {
+            if (!filteredCards.length) return;
+            isFlipped = !isFlipped;
+            el('card-front-content').classList.toggle('hidden', isFlipped);
+            el('card-back-content').classList.toggle('hidden', !isFlipped);
+            el('flip-btn-text').textContent = isFlipped ? 'Xem câu hỏi' : 'Xem đáp án';
+        }
+
+        function renderCard() {
+            const total = filteredCards.length;
+            el('total-filtered').textContent = total;
+            if (!total) {
+                el('current-index').textContent = 0;
+                el('progress-bar').style.width = '0%';
+                el('card-question').textContent = 'Không có câu hỏi nào trong bộ lọc này.';
+                el('card-interactive-area').innerHTML = '';
+                return;
+            }
+            const item = filteredCards[currentIndex];
+            el('current-index').textContent = currentIndex + 1;
+            el('progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            el('card-id-badge').textContent = `#${item.id}`;
+            el('card-key-badge').classList.toggle('hidden', !item.needsKeyReview);
+
+            const st = userAnswers[item.id];
+            const badge = el('card-status-badge');
+            if (st === 'correct') {
+                badge.textContent = 'Đúng';
+                badge.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
+                badge.classList.remove('hidden');
+            } else if (st === 'incorrect') {
+                badge.textContent = 'Sai';
+                badge.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const saved = userSelections[item.id];
+            if (item.type === 'multiple_choice') {
+                el('card-type-badge').textContent = 'Trắc nghiệm 4 lựa chọn';
+                el('card-question').textContent = item.question;
+                el('card-interactive-area').innerHTML = item.options.map(opt => {
+                    const letter = opt.trim().charAt(0);
+                    let cls = 'border-slate-200 hover:border-indigo-400 text-slate-800';
+                    if (saved?.selected) {
+                        if (letter === item.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                        else if (letter === saved.selected) cls = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+                    }
+                    return `<button type="button" onclick="pickMc('${letter}','${item.answer}')" class="tap-target w-full text-left p-3.5 rounded-xl border transition text-sm ${cls}">${opt}</button>`;
+                }).join('');
+                el('card-answer-title').textContent = `Đáp án đúng: ${item.answer}`;
+                el('card-user-selection-box').textContent = `Bạn chọn: ${saved?.selected || 'Chưa chọn'}`;
+                el('card-explanation').textContent = item.explanation;
+            } else {
+                el('card-type-badge').textContent = 'Đúng / Sai';
+                el('card-question').innerHTML = `<div class="bg-slate-50 p-3 rounded-xl border text-xs italic text-slate-700 mb-2">${item.passage}</div><p class="text-sm font-bold">Chọn Đúng hoặc Sai cho từng ý:</p>`;
+                const map = saved || {};
+                el('card-interactive-area').innerHTML = item.statements.map(s => {
+                    const val = map[s.label];
+                    return `<div class="p-3 rounded-xl border border-slate-200 flex flex-col gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-slate-800">${s.label}. ${s.text}</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="pickTf('${s.label}',true,${s.answer})" class="tap-target flex-1 rounded-lg border text-xs font-bold ${val === true ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200'}">Đúng</button>
+                            <button type="button" onclick="pickTf('${s.label}',false,${s.answer})" class="tap-target flex-1 rounded-lg border text-xs font-bold ${val === false ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200'}">Sai</button>
+                        </div>
+                    </div>`;
+                }).join('');
+                el('card-answer-title').textContent = 'Đối chiếu từng mệnh đề';
+                el('card-user-selection-box').innerHTML = item.statements.map(s => `<div>Ý ${s.label.toUpperCase()}: ${s.answer === null ? 'Đáp án tham khảo' : (s.answer ? 'Đúng' : 'Sai')}</div>`).join('');
+                el('card-explanation').innerHTML = item.statements.map(s => `<div class="mb-1.5">${s.label.toUpperCase()}: ${s.explanation || s.note || ''}</div>`).join('');
+            }
+            el('prev-btn').disabled = currentIndex === 0;
+        }
+
+        function pickMc(selected, answer) {
+            const item = filteredCards[currentIndex];
+            userSelections[item.id] = { selected };
+            userAnswers[item.id] = selected === answer ? 'correct' : 'incorrect';
+            updateStats();
+            renderCard();
+        }
+
+        function pickTf(label, val, ans) {
+            const item = filteredCards[currentIndex];
+            userSelections[item.id] = Object.assign({}, userSelections[item.id], { [label]: val });
+            if (ans !== null) {
+                const map = userSelections[item.id];
+                const done = item.statements.every(s => s.answer === null || typeof map[s.label] === 'boolean');
+                if (done) {
+                    const ok = item.statements.every(s => s.answer === null || map[s.label] === s.answer);
+                    userAnswers[item.id] = ok ? 'correct' : 'incorrect';
+                }
+            }
+            updateStats();
+            renderCard();
+        }
+
+        function markCard(ok) {
+            if (!filteredCards.length) return;
+            userAnswers[filteredCards[currentIndex].id] = ok ? 'correct' : 'incorrect';
+            updateStats();
+            if (currentIndex < filteredCards.length - 1) {
+                currentIndex++;
+                showFront();
+                renderCard();
+            } else {
+                switchView('summary');
+            }
+        }
+
+        function switchView(mode) {
+            viewMode = mode;
+            el('flashcard-view').classList.toggle('hidden', mode !== 'flashcard');
+            el('summary-view').classList.toggle('hidden', mode !== 'summary');
+            el('list-view').classList.toggle('hidden', mode !== 'list');
+            el('view-mode-text').textContent = mode === 'flashcard' ? 'Danh sách' : 'Flashcard';
+            if (mode === 'summary') renderSummary();
+            if (mode === 'list') renderList();
+        }
+
+        function renderSummary() {
+            const wrong = cards.filter(c => userAnswers[c.id] === 'incorrect');
+            const correct = cards.filter(c => userAnswers[c.id] === 'correct');
+            const done = wrong.length + correct.length;
+            el('sum-total').textContent = cards.length;
+            el('sum-done').textContent = done;
+            el('sum-percent').textContent = `${cards.length ? Math.round((done / cards.length) * 100) : 0}%`;
+            el('sum-correct').textContent = correct.length;
+            el('sum-wrong').textContent = wrong.length;
+            el('wrong-list-count').textContent = wrong.length;
+            el('correct-list-count').textContent = correct.length;
+            el('summary-wrong-list').innerHTML = wrong.length
+                ? wrong.map(c => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm"><strong>#${c.id}:</strong> ${c.question || c.passage}</div>`).join('')
+                : '<div class="p-3 rounded-xl bg-slate-50 border text-xs text-slate-500">Chưa có câu sai.</div>';
+            el('summary-correct-list').innerHTML = correct.length
+                ? correct.map(c => `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm"><strong>#${c.id}:</strong> ${c.question || c.passage}</div>`).join('')
+                : '<div class="p-3 rounded-xl bg-slate-50 border text-xs text-slate-500">Chưa có câu đúng.</div>';
+        }
+
+        function renderList() {
+            el('list-container').innerHTML = filteredCards.map(c => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-mono text-indigo-600 font-bold mb-1">#${c.id}</div>
+                    <div class="text-sm font-bold text-slate-900 mb-1">${c.question || c.passage}</div>
+                    <div class="text-xs text-slate-600">${c.explanation || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            updateStats();
+            applyFilter('all', false);
+
+            el('flip-btn').addEventListener('click', flipCard);
+            el('prev-btn').addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; showFront(); renderCard(); } });
+            el('next-btn').addEventListener('click', () => {
+                if (currentIndex < filteredCards.length - 1) { currentIndex++; showFront(); renderCard(); }
+                else switchView('summary');
+            });
+            el('shuffle-btn').addEventListener('click', () => {
+                for (let i = filteredCards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+                }
+                currentIndex = 0; showFront(); renderCard(); switchView('flashcard');
+            });
+            el('reset-stats-btn').addEventListener('click', () => {
+                userAnswers = {}; userSelections = {};
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                updateStats(); renderCard();
+            });
+            el('view-mode-btn').addEventListener('click', () => switchView(viewMode === 'flashcard' ? 'list' : 'flashcard'));
+            el('summary-btn').addEventListener('click', () => switchView('summary'));
+            el('back-to-flashcard-btn').addEventListener('click', () => switchView('flashcard'));
+            el('review-wrong-top-btn').addEventListener('click', () => applyFilter('wrong_only', true));
+            el('retry-wrong-summary-btn').addEventListener('click', () => applyFilter('wrong_only', true));
+            document.querySelectorAll('.filter-tab').forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter, true)));
+
+            const zone = el('flashcard-swipe-zone');
+            zone.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].clientX;
+                touchStartY = e.changedTouches[0].clientY;
+            }, { passive: true });
+            zone.addEventListener('touchend', e => {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0 && currentIndex < filteredCards.length - 1) { currentIndex++; showFront(); renderCard(); }
+                    else if (dx > 0 && currentIndex > 0) { currentIndex--; showFront(); renderCard(); }
+                }
+            }, { passive: true });
+        });
+    </script>
+</body>
+</html>
